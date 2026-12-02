@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>חלוקת מזון חב"ד עומר</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Rubik:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* layout: one phone-width column, dark header with role tabs, cards below, bottom sheet for every form and question */
+:root{
+  --ink:#14213a; --muted:#5d6b84; --bg:#eef2f7; --surface:#ffffff; --line:#dbe2ec;
+  --accent:#0b7f6b; --accent-soft:#dff3ee; --sun:#f4b63f; --sun-soft:#fdf1d4; --bad:#c9413a; --bad-soft:#fbe5e3;
+  --display:"Rubik","Assistant",system-ui,sans-serif; --body:"Assistant",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+h1,h2,h3,h4{font-family:var(--display);margin:0;text-wrap:balance}
+p{margin:0}
+.app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.demo{background:var(--sun-soft);color:#6b4a05;font-size:14px;text-align:center;padding:6px 16px}
+.busy{position:fixed;top:0;right:0;left:0;height:4px;background:var(--sun);z-index:60;animation:slide 1s linear infinite;transform-origin:right}
+@keyframes slide{0%{transform:scaleX(.1)}50%{transform:scaleX(.7)}100%{transform:scaleX(.1)}}
+.toast{position:fixed;bottom:20px;right:16px;left:16px;max-width:448px;margin:0 auto;background:var(--ink);color:#fff;border-radius:14px;padding:14px 16px;z-index:70;font-weight:600}
+.toast.bad{background:var(--bad)}
+
+/* entry */
+.entry{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:32px 24px}
+.entry h1{font-size:34px;line-height:1.1}
+.entry p{color:var(--muted)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-weight:600;font-size:16px}
+.input{border:2px solid var(--line);border-radius:14px;padding:13px 15px;background:var(--surface);font-size:18px;width:100%}
+.input.ltr{direction:ltr;text-align:right}
+.input:focus{border-color:var(--accent);outline:none}
+textarea.input{min-height:84px;resize:vertical;font-size:17px}
+.btn{border:0;border-radius:14px;padding:14px 18px;font-weight:700;font-size:18px;background:var(--accent);color:#fff;width:100%}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:var(--surface);color:var(--ink);border:2px solid var(--line)}
+.btn.warn{background:var(--surface);color:var(--bad);border:2px solid var(--bad-soft)}
+.btn.sun{background:var(--sun);color:var(--ink)}
+.btn.small{width:auto;padding:8px 14px;font-size:15px;border-radius:11px}
+.text-btn{background:none;border:0;color:var(--accent);font-weight:700;padding:6px 0;text-align:start}
+.err{color:var(--bad);font-size:15px;min-height:22px}
+.demo-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* header */
+.head{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:16px 20px 18px;border-radius:0 0 24px 24px;display:flex;flex-direction:column;gap:14px}
+.head-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.head small{color:#b9c4d8;font-size:15px}
+.head h2{font-size:23px}
+.pill{background:var(--sun);color:var(--ink);border-radius:999px;padding:6px 14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.out{background:none;border:1px solid #44536f;color:#d6deec;border-radius:999px;padding:5px 12px;font-size:14px}
+.tabs{display:flex;gap:6px;overflow-x:auto}
+.tab{flex:1;border:0;border-radius:11px;padding:9px 10px;background:#22314e;color:#d6deec;font-weight:700;font-size:15px;white-space:nowrap}
+.tab[aria-selected="true"]{background:#fff;color:var(--ink)}
+.bar{height:10px;background:#2b3a57;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sun);border-radius:999px;transition:width .4s ease}
+.bar-label{font-size:15px;color:#d6deec;font-variant-numeric:tabular-nums}
+
+/* content */
+.list{display:flex;flex-direction:column;gap:14px;padding:18px 16px 48px}
+.card{background:var(--surface);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;border:1px solid var(--line)}
+.card.done{opacity:.62}
+.card.flat{gap:8px}
+.card-top{display:flex;gap:12px;align-items:flex-start}
+.num{flex:none;width:38px;height:38px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-family:var(--display);font-weight:800;display:grid;place-items:center;font-size:18px}
+.card.done .num{background:var(--accent);color:#fff}
+.addr{font-family:var(--display);font-size:19px;line-height:1.2}
+.who{color:var(--muted);font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{font-size:14px;font-weight:600;border-radius:999px;padding:4px 12px;background:var(--bg);color:var(--muted)}
+.tag.new{background:var(--sun-soft);color:#6b4a05}
+.tag.ok{background:var(--accent-soft);color:var(--accent)}
+.tag.bad{background:var(--bad-soft);color:var(--bad)}
+.how{background:var(--bg);border-radius:14px;padding:10px 14px;font-size:16px}
+.how b{display:block;font-size:14px;color:var(--muted);font-weight:600}
+.how.sun{background:var(--sun-soft)}
+.how.bad{background:var(--bad-soft)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions .wide{grid-column:1/-1}
+.link{display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;border:2px solid var(--line);border-radius:14px;padding:9px 8px;font-weight:700;color:var(--ink);background:var(--surface);line-height:1.2}
+.link span{font-weight:400;font-size:13px;color:var(--muted);direction:ltr}
+.note{background:var(--surface);border-radius:20px;padding:22px;text-align:center;border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.note.good{background:var(--accent);color:#fff;border:0}
+.note h3{font-size:23px}
+.sec{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px}
+.sec h3{font-size:20px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.row .grow{flex:1;min-width:0}
+.row-btns{display:flex;gap:6px;flex:none}
+.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.chip{border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-weight:600;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.stages{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.stage{border-radius:12px;padding:9px 6px;text-align:center;font-size:14px;font-weight:700;background:var(--surface);color:var(--muted);border:1px solid var(--line)}
+.stage.on{background:var(--sun);color:var(--ink);border-color:var(--sun)}
+.stage.past{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-soft)}
+.stop-row{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.stop-row:first-of-type{border-top:0}
+.stop-row .grow{flex:1;min-width:0}
+.stop-row b{display:block;font-weight:700;font-size:16px}
+.stop-row small{color:var(--muted)}
+.sel{border:2px solid var(--line);border-radius:11px;padding:7px 8px;background:var(--surface);font-size:15px;max-width:120px}
+.linkbox{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:14px;direction:ltr;text-align:left;word-break:break-all;user-select:all}
+.check{display:flex;gap:10px;align-items:center;font-weight:600}
+.check input{width:22px;height:22px;accent-color:var(--accent)}
+
+/* sheet */
+.veil{position:fixed;inset:0;background:rgba(20,33,58,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--surface);width:100%;max-width:480px;border-radius:26px 26px 0 0;padding:20px 20px 28px;display:flex;flex-direction:column;gap:14px;max-height:92%;overflow-y:auto;animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.steps{display:flex;gap:6px}
+.steps i{flex:1;height:5px;border-radius:99px;background:var(--line)}
+.steps i.on{background:var(--accent)}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sheet-head small{color:var(--muted)}
+.x{border:0;background:var(--bg);width:36px;height:36px;border-radius:50%;font-size:20px;line-height:1;flex:none}
+.sheet h3{font-size:25px;line-height:1.15}
+.sheet p{color:var(--muted)}
+.choices{display:flex;flex-direction:column;gap:10px}
+.photo{border:2px dashed var(--line);border-radius:14px;padding:14px;text-align:center;font-weight:600;color:var(--muted);display:block;cursor:pointer;position:relative}
+.photo img,.sheet img.full{max-width:100%;border-radius:10px;display:block;margin:0 auto 8px}
+.photo input{position:absolute;opacity:0;width:1px;height:1px}
+.win{text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;padding:12px 0}
+.badge{width:96px;height:96px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font-family:var(--display);font-size:30px;font-weight:800;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3)}to{transform:scale(1)}}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:30}
+.hidden{display:none !important}
+@media (prefers-reduced-motion:reduce){.sheet,.badge,.busy{animation:none}.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="busy hidden" id="busy"></div>
+<div class="app" id="app"></div>
+<div class="veil hidden" id="veil"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast hidden" id="toast" role="status"></div>
+<canvas id="fx"></canvas>
+
+<script>
+
+</script>
+<script>
+/* ---------- transport: the Google Sheet when deployed, in-memory demo data otherwise ---------- */
+const LIVE = typeof google !== "undefined" && google.script && google.script.run;
+const API_URL = "https://script.google.com/macros/s/AKfycby_F25OTwybqMXcXENnXPcja2qiPiutwkkezWSSNZrNZOrTzG6Q7I3jLeUdZqyCgjs/exec";
+const REMOTE = !LIVE && API_URL.indexOf("https://") === 0;
+let AUTH = {phone:"", code:""}, ME = null, TAB = "", pending = 0;
+function call(action, args){
+  pending++; $("busy").classList.remove("hidden");
+  const done = () => { if (--pending <= 0) { pending = 0; $("busy").classList.add("hidden"); } };
+  return new Promise((res, rej) => {
+    if (LIVE) {
+      google.script.run
+        .withSuccessHandler(s => { done(); const r = JSON.parse(s); r.ok ? res(r.data) : rej(new Error(r.error)); })
+        .withFailureHandler(() => { done(); rej(new Error("אין חיבור כרגע. בדוק את הקליטה ונסה שוב.")); })
+        .api(action, AUTH, args || {});
+    } else if (REMOTE) {
+      fetch(API_URL, {method:"POST", credentials:"omit", redirect:"follow", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({action, auth:AUTH, args:args || {}})})
+        .then(r => { if (!r.ok) throw new Error("http"); return r.json(); })
+        .then(r => { done(); r.ok ? res(r.data) : rej(new Error(r.error)); })
+        .catch(e => { done(); rej(new Error(e && e.message && e.message !== "http" && !/fetch|JSON|network/i.test(e.message) ? e.message : "אין חיבור כרגע. בדוק את הקליטה ונסה שוב.")); });
+    } else {
+      setTimeout(() => { done();
+        try { const now = new Date().toLocaleString("he-IL"); res(JSON.parse(JSON.stringify(handle(MOCK, action, AUTH, JSON.parse(JSON.stringify(args || {})), {now, url:"https://script.google.com/…/exec"})))); }
+        catch (e) { rej(e); } }, 150);
+    }
+  });
+}
+
+/* ---------- tiny DOM helpers ---------- */
+const $ = id => document.getElementById(id);
+function h(tag, attrs, ...kids){
+  const n = document.createElement(tag);
+  for (const k in (attrs || {})) { const v = attrs[k]; if (v == null || v === false) continue;
+    if (k === "class") n.className = v; else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else if (k === "value") n.value = v; else if (k === "checked") n.checked = v; else n.setAttribute(k, v === true ? "" : v); }
+  kids.flat().forEach(c => { if (c == null || c === false) return; n.append(c.nodeType ? c : document.createTextNode(String(c))); });
+  return n;
+}
+const btn = (label, cls, fn) => h("button", {class:"btn " + (cls || ""), type:"button", onclick:fn}, label);
+let toastTimer;
+function toast(msg, bad){ const t = $("toast"); t.textContent = msg; t.className = "toast" + (bad ? " bad" : ""); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add("hidden"), bad ? 5000 : 2600); }
+const oops = e => toast(e.message || "משהו השתבש", true);
+async function guard(button, fn){ if (button) button.disabled = true; try { return await fn(); } catch (e) { oops(e); } finally { if (button) button.disabled = false; } }
+function field(label, id, attrs){ const tag = attrs && attrs.area ? "textarea" : "input"; const a = Object.assign({class:"input" + (attrs && attrs.ltr ? " ltr" : ""), id}, attrs || {}); delete a.area; delete a.ltr; return h("div", {class:"field"}, h("label", {for:id}, label), h(tag, a)); }
+const fmtDate = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); return m ? m[3] + "/" + m[2] : (d || ""); };
+function openSheet(build){ const s = $("sheet"); s.textContent = ""; build(s); $("veil").classList.remove("hidden"); }
+function closeSheet(){ $("veil").classList.add("hidden"); $("sheet").textContent = ""; }
+$("veil").addEventListener("click", e => { if (e.target === $("veil")) closeSheet(); });
+function sheetHead(title, sub){ return [h("div", {class:"sheet-head"}, h("small", null, sub || ""), h("button", {class:"x", type:"button", "aria-label":"סגירה", onclick:closeSheet}, "×")), h("h3", null, title)]; }
+function confirmSheet(title, text, yes, fn){ openSheet(s => s.append(...sheetHead(title), h("p", null, text), h("div", {class:"choices"}, btn(yes, "", async e => { await guard(e.currentTarget, fn); closeSheet(); }), btn("ביטול", "ghost", closeSheet)))); }
+
+/* ---------- entry: login and driver registration ---------- */
+function shell(...kids){ const app = $("app"); app.textContent = ""; if (!LIVE && !REMOTE) app.append(h("div", {class:"demo"}, "תצוגה לדוגמה. השמות והכתובות בדויים, והנתונים מתאפסים בכל טעינה.")); app.append(...kids); }
+function showLogin(needCode){
+  const err = h("div", {class:"err", role:"alert"});
+  const form = h("form", {class:"field", novalidate:true, onsubmit: async e => { e.preventDefault(); err.textContent = "";
+      AUTH = {phone: $("phone").value, code: $("code") ? $("code").value : ""};
+      try { const r = await call("login"); if (r.needCode) return showLogin(true); ME = r; startApp(); }
+      catch (ex) { err.textContent = ex.message; } }},
+    field("מספר טלפון", "phone", {inputmode:"tel", autocomplete:"tel", placeholder:"050-0000000", ltr:true, value:AUTH.phone}),
+    needCode ? field("קוד אישי", "code", {inputmode:"numeric", type:"password", ltr:true}) : null,
+    err, h("button", {class:"btn", type:"submit"}, "כניסה"));
+  const kids = [h("h1", null, "חלוקת מזון", h("br"), 'חב"ד עומר'), h("p", null, needCode ? "למסכי הניהול נדרש גם הקוד האישי שלך." : "הזן את מספר הטלפון שלך כדי לראות את הכתובות שלך או את מסך הניהול."), form,
+    h("button", {class:"text-btn", type:"button", onclick:showRegister}, "אני נהג ורוצה להירשם לחלוקה")];
+  if (!LIVE && !REMOTE) kids.push(h("p", null, "כניסה מהירה לדוגמה:"), h("div", {class:"demo-row"},
+    ...[["מנהל","0500000000"],["אחראי כתובות","0500000001"],["אחראי נהגים","0500000002"],["נהג (דוד)","0520000011"]].map(([l, p]) => btn(l, "ghost small", async () => { AUTH = {phone:p, code:""}; try { ME = await call("login"); startApp(); } catch (e) { oops(e); } }))));
+  shell(h("section", {class:"entry"}, ...kids));
+  if (needCode) $("code").focus();
+}
+async function showRegister(){
+  let st; try { st = await call("status"); } catch (e) { return oops(e); }
+  const back = h("button", {class:"text-btn", type:"button", onclick:() => showLogin()}, "חזרה לכניסה");
+  if (!st.open) return shell(h("section", {class:"entry"}, h("h1", null, "הרשמה לחלוקה"), h("p", null, "אין כרגע חלוקה פתוחה להרשמה. נעדכן בקבוצה כשתיפתח."), back));
+  const err = h("div", {class:"err", role:"alert"});
+  shell(h("section", {class:"entry"}, h("h1", null, "הרשמה לחלוקה"), h("p", null, "חלוקת " + st.open.hub + " בתאריך " + fmtDate(st.open.date) + ". מלא שם וטלפון, ואחראי הנהגים יאשר אותך."),
+    h("form", {class:"field", novalidate:true, onsubmit: async e => { e.preventDefault(); err.textContent = "";
+        try { const r = await call("register", {name:$("rname").value, phone:$("rphone").value}); AUTH.phone = $("rphone").value;
+          shell(h("section", {class:"entry"}, h("h1", null, r.status === "מאושר" ? "אתה רשום ומאושר" : "נרשמת, תודה"), h("p", null, r.status === "מאושר" ? "ביום החלוקה היכנס עם מספר הטלפון שלך." : "אחראי הנהגים יאשר את ההרשמה. ביום החלוקה היכנס עם מספר הטלפון שלך ותראה את הכתובות שלך."), btn("למסך הכניסה", "", () => showLogin()))); }
+        catch (ex) { err.textContent = ex.message; } }},
+      field("שם מלא", "rname", {autocomplete:"name"}), field("מספר טלפון", "rphone", {inputmode:"tel", autocomplete:"tel", ltr:true, placeholder:"050-0000000"}), err, h("button", {class:"btn", type:"submit"}, "הרשמה")), back));
+}
+
+/* ---------- app frame ---------- */
+const TABS = {route:"המסלול שלי", plan:"נהגים ושיבוץ", addresses:"כתובות", staff:"צוות"};
+function myTabs(){ const t = []; const R = ME.roles;
+  if (R.includes("אחראי נהגים")) t.push("plan"); if (R.includes("אחראי כתובות")) t.push("addresses"); if (R.includes("מנהל")) t.push("staff");
+  if (ME.driver || !R.length) t.push("route"); return t; }
+function startApp(){ TAB = myTabs()[0]; draw(); }
+function frame(sub, extra, body){
+  const tabs = myTabs();
+  const head = h("header", {class:"head"},
+    h("div", {class:"head-row"}, h("div", null, h("small", null, sub), h("h2", null, "שלום " + (ME.name || ""))),
+      h("div", {class:"row-btns"}, extra, h("button", {class:"out", type:"button", onclick:() => { ME = null; AUTH = {phone:"", code:""}; showLogin(); }}, "יציאה"))),
+    tabs.length > 1 ? h("div", {class:"tabs", role:"tablist"}, tabs.map(t => h("button", {class:"tab", role:"tab", type:"button", "aria-selected": String(t === TAB), onclick:() => { TAB = t; draw(); }}, TABS[t]))) : null);
+  shell(h("section", null, head, h("div", {class:"list", id:"list"}, body)));
+  return head;
+}
+function draw(){ ({route:drawRoute, plan:drawPlan, addresses:drawAddresses, staff:drawStaff})[TAB]().catch(oops); }
+
+/* ---------- driver: my route ---------- */
+let ROUTE = null, flow = null;
+async function drawRoute(){
+  ROUTE = await call("myRoute");
+  const r = ROUTE, sub = r.hub ? "מוקד " + r.hub + ", " + fmtDate(r.date) : "חלוקת מזון";
+  const msg = {none:["אין חלוקה פתוחה", "כשתיפתח חלוקה חדשה נעדכן בקבוצה."], unregistered:["עוד לא נרשמת לחלוקה הזו", "חזור למסך הכניסה ובחר בהרשמה לחלוקה."], pending:["ההרשמה שלך ממתינה לאישור", "אחראי הנהגים יאשר אותך בקרוב."], waiting:["אתה רשום ומאושר", "הכתובות שלך יופיעו כאן אחרי שהמנהל יפיץ את החלוקה."]}[r.state];
+  if (msg) { frame(sub, h("div", {class:"pill"}, r.points + " נקודות"), [h("div", {class:"note"}, h("h3", null, msg[0]), h("p", null, msg[1])), btn("רענון", "ghost", draw)]); return; }
+  const done = r.stops.filter(s => s.status).length, total = r.stops.length, body = [];
+  if (!total) body.push(h("div", {class:"note"}, h("h3", null, "לא שובצו לך כתובות"), h("p", null, "פנה לאחראי הנהגים.")));
+  else if (done === total) body.push(h("div", {class:"note good"}, h("h3", null, "סיימת את המסלול"), h("p", null, "תודה רבה. צברת " + r.points + " נקודות, וההוראות שכתבת יעזרו לנהג הבא.")));
+  [...r.stops].sort((a, b) => !!a.status - !!b.status).forEach(s => body.push(stopCard(s)));
+  const head = frame(sub, h("div", {class:"pill"}, r.points + " נקודות"), body);
+  if (total) head.append(h("div", {class:"bar"}, h("i", {style:"width:" + (done / total * 100) + "%"})), h("div", {class:"bar-label"}, done + " מתוך " + total + " כתובות הושלמו"));
+}
+function stopCard(s){
+  const tags = [];
+  if (s.status) tags.push(h("span", {class:"tag " + (s.status === "לא נמצאה" ? "bad" : "ok")}, s.status));
+  else if (s.dirState === "approved") tags.push(h("span", {class:"tag ok"}, "יש הוראות הגעה"));
+  else tags.push(h("span", {class:"tag new"}, "כתובת חדשה, עזור לנו לתאר אותה"));
+  if (s.portions) tags.unshift(h("span", {class:"tag"}, s.portions + " מנות"));
+  if (s.note) tags.push(h("span", {class:"tag"}, s.note));
+  const waze = "https://waze.com/ul?q=" + encodeURIComponent(s.address.replace(/\(.*?\)/g, "").replace(/דירה.*$/, "").replace(/\/\d+/, "").trim() + " " + (ROUTE.hub || "")) + "&navigate=yes";
+  return h("article", {class:"card" + (s.status ? " done" : "")},
+    h("div", {class:"card-top"}, h("div", {class:"num"}, s.status ? "✓" : String(ROUTE.stops.indexOf(s) + 1)), h("div", null, h("div", {class:"addr"}, s.address), h("div", {class:"who"}, [s.name, s.area].filter(Boolean).join(" · ")))),
+    h("div", {class:"tags"}, tags),
+    s.directions ? h("div", {class:"how"}, h("b", null, s.dirState === "pending" ? "תיאור מנהג קודם, טרם נבדק" : "איך מגיעים"), s.directions) : null,
+    s.hasPhoto ? h("button", {class:"text-btn", type:"button", onclick:() => showPhoto(s.id)}, "הצגת תמונת הכניסה") : null,
+    s.status ? h("button", {class:"text-btn", type:"button", onclick:() => openFlow(s)}, "תיקון הדיווח") :
+    h("div", {class:"actions"},
+      h("a", {class:"link", href:waze, target:"_blank", rel:"noopener"}, "ניווט ב-Waze"),
+      s.phone ? h("a", {class:"link", href:"tel:" + s.phone, target:"_top"}, "חיוג", h("span", null, s.phone)) : h("div", {class:"link"}, "אין טלפון"),
+      h("button", {class:"btn wide", type:"button", onclick:() => openFlow(s)}, "הגעתי לכתובת")));
+}
+async function showPhoto(id){ try { const r = await call("getPhoto", {addressId:id}); openSheet(s => s.append(...sheetHead("תמונת הכניסה"), r.photo ? h("img", {class:"full", src:r.photo, alt:"תמונת הכניסה"}) : h("p", null, "התמונה לא זמינה."))); } catch (e) { oops(e); } }
+
+const CHIPS = ["כניסה מהרחוב","כניסה מאחור","דרך החניה","יש קוד בדלת","יש מעלית","בלי מעלית","קומת קרקע","בית פרטי","שלט שם על הדלת","קשה למצוא חניה"];
+function openFlow(s){ flow = {stop:s, step:"found", chips:new Set(), text:"", photo:"", directions:"", confirm:false, fix:false}; drawFlow(); }
+function flowTop(n){ const st = h("div", {class:"steps"}, [1,2,3].map(i => h("i", {class: i <= n ? "on" : ""}))); return [st, h("div", {class:"sheet-head"}, h("small", null, flow.stop.address), h("button", {class:"x", type:"button", "aria-label":"סגירה", onclick:closeSheet}, "×"))]; }
+function shrink(file){ return new Promise(res => { const img = new Image(), url = URL.createObjectURL(file);
+  img.onload = () => { const k = Math.min(1, 1100 / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = img.width * k; c.height = img.height * k; c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", .7)); };
+  img.onerror = () => res(""); img.src = url; }); }
+function drawFlow(){
+  const s = flow.stop;
+  openSheet(sh => {
+    if (flow.step === "found") sh.append(...flowTop(1), h("h3", null, "מצאת את הכתובת?"), h("div", {class:"choices"}, btn("כן, אני ליד הדלת", "", () => { flow.step = "how"; drawFlow(); }), btn("לא הצלחתי למצוא", "warn", () => { flow.step = "lost"; drawFlow(); })));
+    else if (flow.step === "lost") { const t = h("textarea", {class:"input", id:"lostText", placeholder:"לדוגמה: אין מספר 30 ברחוב, הבניין האחרון הוא 28"});
+      sh.append(...flowTop(1), h("h3", null, "מה קרה?"), h("p", null, "כתוב בקצרה מה ראית. אחראי הכתובות יבדוק ויתקן."), t, btn("שליחה לאחראי", "", e => finish(e.currentTarget, "לא נמצאה", t.value))); }
+    else if (flow.step === "how" && s.dirState === "approved" && !flow.fix) sh.append(...flowTop(2), h("h3", null, "ההוראות היו נכונות?"), h("div", {class:"how"}, h("b", null, "איך מגיעים"), s.directions),
+      h("div", {class:"choices"}, btn("כן, מדויק", "", () => { flow.confirm = true; flow.step = "give"; drawFlow(); }), btn("צריך לתקן", "ghost", () => { flow.fix = true; flow.text = s.directions; drawFlow(); })));
+    else if (flow.step === "how") {
+      const t = h("textarea", {class:"input", id:"howText", placeholder:"לדוגמה: בניין לבן מול הגן, כניסה ב', קומה 2 בלי מעלית", oninput:e => flow.text = e.target.value}); t.value = flow.text;
+      const inp = h("input", {type:"file", accept:"image/*", capture:"environment", id:"howPhoto", onchange: async e => { if (e.target.files[0]) { flow.photo = await shrink(e.target.files[0]); drawFlow(); } }});
+      sh.append(...flowTop(2), h("h3", null, "איך נראה המקום ואיך נכנסים?"), h("p", null, "סמן מה שמתאים והוסף משפט. הנהג של השבוע הבא יקרא את זה."),
+        h("div", {class:"chips"}, CHIPS.map(c => h("button", {class:"chip", type:"button", "aria-pressed":String(flow.chips.has(c)), onclick:e => { flow.chips.has(c) ? flow.chips.delete(c) : flow.chips.add(c); e.currentTarget.setAttribute("aria-pressed", String(flow.chips.has(c))); }}, c))),
+        t, h("label", {class:"photo"}, flow.photo ? h("img", {src:flow.photo, alt:"תמונת הכניסה"}) : null, flow.photo ? "החלפת תמונה" : "צילום הכניסה (רשות)", inp),
+        btn("המשך", "", () => { const parts = [...flow.chips]; if (flow.text.trim()) parts.push(flow.text.trim());
+          if (!parts.length) { t.placeholder = "כתוב לפחות משפט אחד או סמן תיאור"; t.focus(); return; }
+          flow.directions = parts.join(". "); flow.step = "give"; drawFlow(); }));
+    }
+    else if (flow.step === "give") sh.append(...flowTop(3), h("h3", null, "מה קרה עם החבילה?"), h("div", {class:"choices"},
+      btn("נמסרה ביד", "", e => finish(e.currentTarget, "נמסרה ביד")), btn("הושארה ליד הדלת", "ghost", e => finish(e.currentTarget, "הושארה ליד הדלת")), btn("לא היו בבית, החבילה אצלי", "warn", e => finish(e.currentTarget, "לא היו בבית"))));
+    else if (flow.step === "win") { sh.append(h("div", {class:"win"}, h("div", {class:"badge"}, flow.earned ? "+" + flow.earned : "✓"), h("h3", null, flow.last === "לא נמצאה" ? "תודה על הדיווח" : "כל הכבוד"),
+        h("p", null, flow.last === "לא נמצאה" ? "האחראי קיבל את ההודעה. אפשר להמשיך לכתובת הבאה." : "הכתובת סומנה והמידע נשמר לנהג הבא.")), btn("לכתובת הבאה", "", () => { closeSheet(); draw(); })); burst(); }
+  });
+}
+function finish(button, status, problem){
+  return guard(button, async () => { const r = await call("saveStop", {addressId:flow.stop.id, status, problem:problem || "", directions:flow.directions, confirm:flow.confirm, photo:flow.photo});
+    flow.earned = r.earned; flow.last = status; flow.step = "win"; drawFlow(); });
+}
+
+/* ---------- address manager ---------- */
+let ADDR_FILTER = "all";
+async function drawAddresses(){
+  const {list} = await call("addresses");
+  const groups = {all:list, pending:list.filter(a => a.pending), issue:list.filter(a => a.issue), nodir:list.filter(a => !a.directions && !a.pending && a.active)};
+  const labels = {all:"הכל", pending:"לאישור", issue:"בעיות", nodir:"בלי הוראות"};
+  const shown = [...(groups[ADDR_FILTER] || list)].sort((a, b) => (!!b.issue - !!a.issue) || (!!b.pending - !!a.pending) || a.address.localeCompare(b.address, "he"));
+  const body = [
+    h("div", {class:"filters"}, Object.keys(labels).map(k => h("button", {class:"chip", type:"button", "aria-pressed":String(k === ADDR_FILTER), onclick:() => { ADDR_FILTER = k; draw(); }}, labels[k] + " " + groups[k].length))),
+    btn("הוספת כתובת", "ghost", () => editAddress(null)),
+    shown.length ? null : h("div", {class:"note"}, h("p", null, "אין כתובות בתצוגה הזו."))
+  ];
+  shown.forEach(a => body.push(h("article", {class:"card" + (a.active ? "" : " done")},
+    h("div", null, h("div", {class:"addr"}, a.address), h("div", {class:"who"}, [a.name, a.phone, a.area, a.portions ? a.portions + " מנות" : ""].filter(Boolean).join(" · "))),
+    h("div", {class:"tags"}, !a.active ? h("span", {class:"tag"}, "לא פעילה") : null,
+      a.directions ? h("span", {class:"tag ok"}, "מאומתת" + (a.confirms ? ", " + a.confirms + " אישורי נהגים" : "")) : h("span", {class:"tag new"}, "בלי הוראות הגעה"),
+      a.lastStatus ? h("span", {class:"tag"}, a.lastStatus + " " + fmtDate(a.lastDate)) : null, a.note ? h("span", {class:"tag"}, a.note) : null),
+    a.issue ? h("div", {class:"how bad"}, h("b", null, "נהג דיווח שלא מצא"), a.issue) : null,
+    a.pending ? h("div", {class:"how sun"}, h("b", null, a.directions ? "נהג הציע תיקון להוראות" : "נהג תיאר את המקום"), a.pending) : null,
+    a.directions ? h("div", {class:"how"}, h("b", null, "הוראות מאושרות"), a.directions) : null,
+    a.hasPhoto ? h("button", {class:"text-btn", type:"button", onclick:() => showPhoto(a.id)}, "הצגת תמונת הכניסה") : null,
+    a.pending ? h("div", {class:"actions"}, btn("אישור", "small", e => guard(e.currentTarget, async () => { await call("reviewDirections", {id:a.id, approve:true}); toast("ההוראות אושרו"); draw(); })),
+      btn("עריכה ואישור", "ghost small", () => editDirections(a)), h("button", {class:"text-btn wide", type:"button", onclick:e => guard(e.currentTarget, async () => { await call("reviewDirections", {id:a.id, approve:false}); draw(); })}, "דחיית התיאור")) : null,
+    btn(a.issue ? "תיקון הכתובת" : "עריכה", (a.issue ? "sun" : "ghost") + " small", () => editAddress(a)))));
+  frame("ניהול כתובות, " + list.filter(a => a.active).length + " פעילות", null, body);
+}
+function editDirections(a){ openSheet(s => { const t = h("textarea", {class:"input", id:"dirText"}); t.value = a.pending;
+  s.append(...sheetHead("עריכת ההוראות", a.address), t, btn("שמירה ואישור", "", e => guard(e.currentTarget, async () => { await call("reviewDirections", {id:a.id, approve:true, text:t.value}); closeSheet(); toast("ההוראות אושרו"); draw(); }))); }); }
+function editAddress(a){ openSheet(s => { const v = a || {name:"", phone:"", address:"", area:"", portions:"", note:"", directions:"", active:true};
+  s.append(...sheetHead(a ? "עריכת כתובת" : "כתובת חדשה"),
+    a && a.issue ? h("div", {class:"how bad"}, h("b", null, "נהג דיווח"), a.issue) : null,
+    field("כתובת מלאה", "aAddress", {value:v.address, placeholder:"רחוב, מספר, דירה"}), field("שכונה", "aArea", {value:v.area}), field("מספר מנות", "aPortions", {value:v.portions || "", inputmode:"numeric"}), field("שם", "aName", {value:v.name}), field("טלפון", "aPhone", {value:v.phone, inputmode:"tel", ltr:true}),
+    field("הערות לנהג", "aNote", {value:v.note, placeholder:"קוד כניסה, קומה, בקשות"}), field("הוראות הגעה", "aDir", {area:true, value:v.directions}),
+    h("label", {class:"check"}, h("input", {type:"checkbox", id:"aActive", checked:v.active}), "כתובת פעילה בחלוקה"),
+    btn("שמירה", "", e => guard(e.currentTarget, async () => { await call("saveAddress", {id:a ? a.id : "", address:$("aAddress").value, area:$("aArea").value, portions:$("aPortions").value, name:$("aName").value, phone:$("aPhone").value, note:$("aNote").value, directions:$("aDir").value, active:$("aActive").checked, clearIssue:true}); closeSheet(); toast("נשמר"); draw(); }))); }); }
+
+/* ---------- driver manager and admin: drivers, assignment, approval ---------- */
+async function drawPlan(){
+  const st = await call("distState"), body = [];
+  if (!st.dist) { const today = new Date(); today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+    body.push(h("div", {class:"card"}, h("h3", null, "פתיחת חלוקה חדשה"), h("p", {class:"who"}, "פתיחה מאפשרת לנהגים להירשם, ומכניסה לחלוקה את כל הכתובות הפעילות."),
+      field("תאריך החלוקה", "newDate", {type:"date", value:today.toISOString().slice(0, 10)}), btn("פתיחת חלוקה", "", e => guard(e.currentTarget, async () => { await call("newDist", {date:$("newDate").value}); draw(); }))));
+    return void frame("אין חלוקה פתוחה", null, body); }
+  const d = st.dist, order = ["הרשמה", "לאישור", "הופץ"], at = order.indexOf(d.status), live = d.status === "הופץ";
+  const approved = st.drivers.filter(x => x.status === "מאושר"), waiting = st.drivers.filter(x => x.status !== "מאושר"), unassigned = st.stops.filter(x => !x.driver);
+  const doneAll = st.stops.filter(x => x.status).length;
+  body.push(h("div", {class:"stages"}, ["הרשמה ושיבוץ", "אישור מנהל", "הופץ לנהגים"].map((l, i) => h("div", {class:"stage" + (i === at ? " on" : i < at ? " past" : "")}, l))));
+  if (d.status === "לאישור") body.push(h("div", {class:"how sun"}, h("b", null, st.isAdmin ? "ממתין לאישור שלך" : "נשלח למנהל"), st.isAdmin ? "אחראי הנהגים סיים את השיבוץ. עבור על הרשימה, שנה מה שצריך והפץ לנהגים." : "המנהל יאשר ויפיץ לנהגים. אם צריך תיקון הוא יחזיר אליך."));
+  if (live) body.push(h("div", {class:"how"}, h("b", null, "התקדמות החלוקה"), doneAll + " מתוך " + st.stops.length + " כתובות דווחו"));
+
+  body.push(h("div", {class:"sec"}, h("h3", null, "נהגים (" + approved.length + ")"), h("button", {class:"text-btn", type:"button", onclick:draw}, "רענון")));
+  if (!live) body.push(h("div", {class:"card flat"}, h("p", {class:"who"}, "קישור להרשמת נהגים. שלח אותו בקבוצה, והנהגים בוחרים בהרשמה לחלוקה."), h("div", {class:"linkbox"}, st.url),
+    btn("העתקת הקישור", "ghost small", async () => { try { await navigator.clipboard.writeText(st.url); toast("הקישור הועתק"); } catch (e) { toast("סמן את הקישור והעתק ידנית"); } })));
+  waiting.forEach(x => body.push(h("div", {class:"card flat"}, h("div", {class:"row"}, h("div", {class:"grow"}, h("div", {class:"addr"}, x.name), h("div", {class:"who"}, x.phone + " · ממתין לאישור")),
+    st.canPlan ? h("div", {class:"row-btns"}, btn("אישור", "small", e => guard(e.currentTarget, async () => { await call("setDriver", {phone:x.phone}); draw(); })), btn("הסרה", "warn small", e => guard(e.currentTarget, async () => { await call("setDriver", {phone:x.phone, remove:true}); draw(); }))) : null))));
+  if (st.canPlan) body.push(btn("הוספת נהג ידנית", "ghost", () => openSheet(s => s.append(...sheetHead("הוספת נהג"), field("שם", "dName"), field("טלפון", "dPhone", {inputmode:"tel", ltr:true}),
+    btn("הוספה", "", e => guard(e.currentTarget, async () => { await call("addDriver", {name:$("dName").value, phone:$("dPhone").value}); closeSheet(); draw(); }))))));
+
+  body.push(h("div", {class:"sec"}, h("h3", null, "שיבוץ כתובות (" + st.stops.length + ")")));
+  if (st.canPlan && approved.length) body.push(btn(unassigned.length === st.stops.length ? "הצעת שיבוץ אוטומטית" : "שיבוץ אוטומטי מחדש", "sun", e => guard(e.currentTarget, async () => { await call("autoAssign"); toast("השיבוץ מוכן. אפשר להזיז כתובות בין נהגים."); draw(); })));
+  if (st.canPlan && !approved.length) body.push(h("div", {class:"note"}, h("p", null, "אשר או הוסף נהגים כדי להתחיל לשבץ.")));
+  const stopRow = x => h("div", {class:"stop-row"}, h("div", {class:"grow"}, h("b", null, x.address), h("small", null, [x.area, x.portions ? x.portions + " מנות" : "", x.name].filter(Boolean).join(" · ") + (x.verified ? "" : " · בלי הוראות") + (x.report ? " · " + x.report : ""))),
+    x.status ? h("span", {class:"tag " + (x.status === "לא נמצאה" ? "bad" : "ok")}, x.status) :
+    st.canPlan ? h("select", {class:"sel", "aria-label":"נהג לכתובת " + x.address, onchange:e => guard(e.target, async () => { await call("assign", {addressId:x.id, driver:e.target.value}); draw(); })},
+      h("option", {value:""}, "בלי נהג"), approved.map(dr => h("option", {value:dr.phone, selected:dr.phone === x.driver}, dr.name))) : null);
+  if (unassigned.length) body.push(h("div", {class:"card flat"}, h("h4", null, "בלי נהג (" + unassigned.length + ")"), unassigned.map(stopRow)));
+  approved.forEach(dr => { const mine = st.stops.filter(x => x.driver === dr.phone).sort((a, b) => a.order - b.order);
+    const wa = "https://wa.me/972" + dr.phone.replace(/^0/, "") + "?text=" + encodeURIComponent("שלום " + dr.name + ", הכתובות שלך לחלוקה מוכנות. היכנס עם מספר הטלפון שלך: " + st.url);
+    body.push(h("div", {class:"card flat"}, h("div", {class:"row"}, h("div", {class:"grow"}, h("h4", null, dr.name + " (" + (live ? dr.done + "/" : "") + dr.count + ")"), h("div", {class:"who"}, dr.phone + (dr.portions ? " · " + dr.portions + " מנות" : "") + (dr.points ? " · " + dr.points + " נקודות" : ""))),
+        h("div", {class:"row-btns"}, live ? h("a", {class:"btn small", href:wa, target:"_blank", rel:"noopener", style:"text-decoration:none"}, "וואטסאפ") : null,
+          st.canPlan && !live ? btn("הסרה", "warn small", () => confirmSheet("להסיר את " + dr.name + "?", "הכתובות שלו יחזרו לרשימה בלי נהג.", "הסרה", async () => { await call("setDriver", {phone:dr.phone, remove:true}); draw(); })) : null)),
+      mine.length ? mine.map(stopRow) : h("p", {class:"who"}, "עוד לא שובצו כתובות."))); });
+
+  const stage = (to, okMsg) => async () => { await call("setStage", {to}); toast(okMsg); draw(); };
+  body.push(h("div", {class:"sec"}, h("h3", null, "השלב הבא")));
+  if (!st.isAdmin && d.status === "הרשמה") body.push(btn("שליחה לאישור המנהל", "", e => guard(e.currentTarget, stage("לאישור", "נשלח למנהל"))));
+  if (!st.isAdmin && d.status !== "הרשמה") body.push(h("div", {class:"note"}, h("p", null, live ? "החלוקה הופצה לנהגים." : "השיבוץ אצל המנהל לאישור.")));
+  if (st.isAdmin && !live) body.push(btn("אישור והפצה לנהגים", "", () => confirmSheet("להפיץ את החלוקה?", "כל נהג מאושר יראה את " + "הכתובות שלו מיד כשייכנס. אחרי ההפצה יופיע ליד כל נהג כפתור וואטסאפ לשליחת הקישור.", "הפצה", stage("הופץ", "החלוקה הופצה"))));
+  if (st.isAdmin && d.status !== "הרשמה") body.push(btn("החזרה לאחראי הנהגים לתיקון", "ghost", e => guard(e.currentTarget, stage("הרשמה", "הוחזר לשיבוץ"))));
+  if (st.isAdmin) body.push(btn("סיום החלוקה", "warn", () => confirmSheet("לסיים את החלוקה?", "הנהגים לא יוכלו לדווח יותר, ואפשר יהיה לפתוח חלוקה חדשה. הדיווחים וההוראות נשמרים. " + (doneAll < st.stops.length ? (st.stops.length - doneAll) + " כתובות עוד לא דווחו." : ""), "סיום", stage("הסתיים", "החלוקה הסתיימה"))));
+  frame("חלוקת " + d.hub + ", " + fmtDate(d.date), null, body);
+}
+
+/* ---------- admin: staff ---------- */
+async function drawStaff(){
+  const {list} = await call("staff");
+  const edit = m => openSheet(s => { const v = m || {name:"", phone:"", role:"אחראי כתובות", code:""};
+    s.append(...sheetHead(m ? "עריכת איש צוות" : "איש צוות חדש"), field("שם", "sName", {value:v.name}), field("טלפון", "sPhone", {value:v.phone, inputmode:"tel", ltr:true, readonly:!!m}),
+      h("div", {class:"field"}, h("label", {for:"sRole"}, "תפקיד"), h("select", {class:"input", id:"sRole"}, ["אחראי כתובות", "אחראי נהגים", "מנהל"].map(r => h("option", {value:r, selected:r === v.role}, r)))),
+      field("קוד אישי (מומלץ)", "sCode", {value:v.code, inputmode:"numeric", ltr:true, placeholder:"4 ספרות"}),
+      h("p", null, "בלי קוד, כל מי שיודע את מספר הטלפון יכול להיכנס למסך הזה."),
+      btn("שמירה", "", e => guard(e.currentTarget, async () => { await call("saveStaff", {name:$("sName").value, phone:$("sPhone").value, role:$("sRole").value, code:$("sCode").value}); closeSheet(); draw(); })),
+      m ? btn("הסרה מהצוות", "warn", e => guard(e.currentTarget, async () => { await call("removeStaff", {phone:m.phone}); closeSheet(); draw(); })) : null); });
+  frame("צוות וההרשאות", null, [btn("הוספת איש צוות", "ghost", () => edit(null)),
+    ...list.map(m => h("div", {class:"card flat"}, h("div", {class:"row"}, h("div", {class:"grow"}, h("div", {class:"addr"}, m.name), h("div", {class:"who"}, m.phone + " · " + m.role + (m.code ? "" : " · בלי קוד"))), btn("עריכה", "ghost small", () => edit(m)))))]);
+}
+
+/* ---------- confetti ---------- */
+function burst(){
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const cv = $("fx"), ctx = cv.getContext("2d"); cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ["#f4b63f","#0b7f6b","#14213a","#ffffff"];
+  const ps = Array.from({length:70}, () => ({x:cv.width/2, y:cv.height*0.55, vx:(Math.random()-.5)*11, vy:-Math.random()*13-4, s:Math.random()*7+4, c:cols[Math.random()*4|0], r:Math.random()*6}));
+  let t = 0; (function tick(){ ctx.clearRect(0,0,cv.width,cv.height);
+    ps.forEach(p => { p.vy += .42; p.x += p.vx; p.y += p.vy; p.r += .2; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6); ctx.restore(); });
+    if (++t < 90) requestAnimationFrame(tick); else ctx.clearRect(0,0,cv.width,cv.height); })();
+}
+
+showLogin();
+</script>
+</body>
+</html>
