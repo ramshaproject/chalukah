@@ -206,13 +206,13 @@ function showLogin(needCode){
       AUTH = {phone: $("phone").value, code: $("code") ? $("code").value : ""};
       try { const r = await call("login"); if (r.needCode) return showLogin(true); ME = r; startApp(); }
       catch (ex) { err.textContent = ex.message; } }},
-    field("מספר טלפון", "phone", {inputmode:"tel", autocomplete:"tel", placeholder:"050-0000000", ltr:true, value:AUTH.phone}),
-    needCode ? field("קוד אישי", "code", {inputmode:"numeric", type:"password", ltr:true}) : null,
+    field("מספר טלפון", "phone", {inputmode:"tel", autocomplete:"off", placeholder:"050-0000000", ltr:true, value:AUTH.phone}),
+    needCode ? field("קוד אישי", "code", {inputmode:"numeric", type:"password", autocomplete:"off", ltr:true}) : null,
     err, h("button", {class:"btn", type:"submit"}, "כניסה"));
   const kids = [h("h1", null, "חלוקת מזון", h("br"), 'חב"ד עומר'), h("p", null, needCode ? "למסכי הניהול נדרש גם הקוד האישי שלך." : "הזן את מספר הטלפון שלך כדי לראות את הכתובות שלך או את מסך הניהול."), form,
     h("button", {class:"text-btn", type:"button", onclick:showRegister}, "אני נהג ורוצה להירשם לחלוקה")];
   if (!LIVE && !REMOTE) kids.push(h("p", null, "כניסה מהירה לדוגמה:"), h("div", {class:"demo-row"},
-    ...[["מנהל","0500000000"],["אחראי כתובות","0500000001"],["אחראי נהגים","0500000002"],["נהג (דוד)","0520000011"]].map(([l, p]) => btn(l, "ghost small", async () => { AUTH = {phone:p, code:""}; try { ME = await call("login"); startApp(); } catch (e) { oops(e); } }))));
+    ...[["מנהל","0500000000"],["אחראי כתובות","0500000001"],["אחראי נהגים","0500000002"],["נהג (דוד)","0520000011"]].map(([l, p]) => btn(l, "ghost small", async () => { AUTH = {phone:p, code:"1111"}; try { ME = await call("login"); startApp(); } catch (e) { oops(e); } }))));
   shell(h("section", {class:"entry"}, ...kids));
   if (needCode) $("code").focus();
 }
@@ -238,7 +238,7 @@ function startApp(){ TAB = myTabs()[0]; draw(); }
 function frame(sub, extra, body){
   const tabs = myTabs();
   const head = h("header", {class:"head"},
-    h("div", {class:"head-row"}, h("div", null, h("small", null, sub), h("h2", null, "שלום " + (ME.name || ""))),
+    h("div", {class:"head-row"}, h("div", null, h("small", null, sub), h("h2", null, "שלום " + (ME.name || "")), h("small", null, "מחובר: " + ME.phone + " · " + (ME.roles.includes("מנהל") ? "מנהל" : ME.roles[0] || "נהג"))),
       h("div", {class:"row-btns"}, extra, h("button", {class:"out", type:"button", onclick:() => { ME = null; AUTH = {phone:"", code:""}; showLogin(); }}, "יציאה"))),
     tabs.length > 1 ? h("div", {class:"tabs", role:"tablist"}, tabs.map(t => h("button", {class:"tab", role:"tab", type:"button", "aria-selected": String(t === TAB), onclick:() => { TAB = t; draw(); }}, TABS[t]))) : null);
   shell(h("section", null, head, h("div", {class:"list", id:"list"}, body)));
@@ -405,8 +405,8 @@ async function drawStaff(){
   const edit = m => openSheet(s => { const v = m || {name:"", phone:"", role:"אחראי כתובות", code:""};
     s.append(...sheetHead(m ? "עריכת איש צוות" : "איש צוות חדש"), field("שם", "sName", {value:v.name}), field("טלפון", "sPhone", {value:v.phone, inputmode:"tel", ltr:true, readonly:!!m}),
       h("div", {class:"field"}, h("label", {for:"sRole"}, "תפקיד"), h("select", {class:"input", id:"sRole"}, ["אחראי כתובות", "אחראי נהגים", "מנהל"].map(r => h("option", {value:r, selected:r === v.role}, r)))),
-      field("קוד אישי (מומלץ)", "sCode", {value:v.code, inputmode:"numeric", ltr:true, placeholder:"4 ספרות"}),
-      h("p", null, "בלי קוד, כל מי שיודע את מספר הטלפון יכול להיכנס למסך הזה."),
+      field("קוד אישי (חובה)", "sCode", {value:v.code, inputmode:"numeric", ltr:true, placeholder:"4 ספרות לפחות"}),
+      h("p", null, "איש צוות נכנס למסכי הניהול עם הטלפון והקוד הזה. העבר לו את הקוד באופן אישי."),
       btn("שמירה", "", e => guard(e.currentTarget, async () => { await call("saveStaff", {name:$("sName").value, phone:$("sPhone").value, role:$("sRole").value, code:$("sCode").value}); closeSheet(); draw(); })),
       m ? btn("הסרה מהצוות", "warn", e => guard(e.currentTarget, async () => { await call("removeStaff", {phone:m.phone}); closeSheet(); draw(); })) : null); });
   frame("צוות וההרשאות", null, [btn("הוספת איש צוות", "ghost", () => edit(null)),
